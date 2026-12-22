@@ -17,6 +17,14 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
+- name: Check Android tools
+        run: |
+          echo "JAVA:"
+          ls -d /usr/lib/jvm/* 2>/dev/null || true
+          echo "ANDROID SDK:"
+          ls -d /opt/android-sdk /usr/lib/android-sdk /opt/android-sdk-linux 2>/dev/null || true
+          echo "SDK MANAGER:"
+          find /opt /usr/lib -name sdkmanager 2>/dev/null | head -10
       - name: Build Android APK
         run: |
           cd BEYBLADE3D
