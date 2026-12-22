@@ -17,7 +17,7 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
-- name: Check Android tools
+      - name: Check Android tools
         run: |
           echo "JAVA:"
           ls -d /usr/lib/jvm/* 2>/dev/null || true
