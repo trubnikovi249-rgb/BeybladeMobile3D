@@ -1,0 +1,30 @@
+name: Build Beyblade Mobile 3D APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "BEYBLADE3D/**"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Build Android APK
+        run: |
+          cd BEYBLADE3D
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/BeybladeMobile3D.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeybladeMobile3D-APK
+          path: BEYBLADE3D/build/BeybladeMobile3D.apk
