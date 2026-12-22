@@ -17,14 +17,27 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
-      - name: Check Android tools
+      - name: Prepare Android tools
         run: |
-          echo "JAVA:"
-          ls -d /usr/lib/jvm/* 2>/dev/null || true
-          echo "ANDROID SDK:"
-          ls -d /opt/android-sdk /usr/lib/android-sdk /opt/android-sdk-linux 2>/dev/null || true
-          echo "SDK MANAGER:"
-          find /opt /usr/lib -name sdkmanager 2>/dev/null | head -10
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export ANDROID_HOME=/usr/lib/android-sdk
+          export ANDROID_SDK_ROOT=/usr/lib/android-sdk
+          SDKMANAGER="$(find /usr/lib/android-sdk -name sdkmanager -type f | head -1)"
+          chmod +x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          EOF
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p /tmp/godot-templates "$HOME/.local/share/godot/export_templates/4.3.stable"
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
       - name: Build Android APK
         run: |
           cd BEYBLADE3D
